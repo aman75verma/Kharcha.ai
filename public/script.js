@@ -5,6 +5,7 @@ const list = document.getElementById('list');
 const form = document.getElementById('form');
 const text = document.getElementById('text');
 const amount = document.getElementById('amount');
+const search = document.getElementById('search');
 
 // Update this to point to your API
 const API_URL = 'http://localhost:4000/api/expenses';
@@ -34,7 +35,7 @@ function addTransactionDOM(transaction) {
   item.classList.add(transaction.amount < 0 ? 'minus' : 'plus');
 
   item.innerHTML = `
-    ${transaction.category || 'Expense'} 
+    ${transaction.title || 'Expense'} 
     <span>${sign}₹${Math.abs(transaction.amount)}</span> 
     <button class="delete-btn" onclick="removeTransaction('${transaction._id}')">x</button>
   `;
@@ -74,7 +75,7 @@ async function addTransaction(e) {
 
   const transaction = {
     // Note: We are using 'category' as text for now to match your model
-    category: text.value, 
+    title: text.value, 
     amount: +amount.value,
     date: new Date()
   };
@@ -112,8 +113,40 @@ async function removeTransaction(id) {
     }
 }
 
+
+//function to get search results
+// 🔍 Search Functionality
+async function searchExpenses(e) {
+    const searchTerm = e.target.value.trim();
+
+    // 1. If empty, reset to show ALL transactions
+    if (searchTerm === '') {
+        getTransactions();
+        return;
+    }
+
+    // 2. Fetch from Search API
+    try {
+        const res = await fetch(`${API_URL}/search?q=${searchTerm}`);
+        const data = await res.json();
+
+        // 3. Clear current list
+        list.innerHTML = '';
+
+        // 4. Handle Results
+        if (data.data.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:#777;">No matches found</p>';
+        } else {
+            // Re-use your existing DOM function to draw the items!
+            data.data.forEach(addTransactionDOM);
+        }
+    } catch (err) {
+        console.error('Search failed:', err);
+    }
+}
 // Event Listeners
 form.addEventListener('submit', addTransaction);
+search.addEventListener('input', searchExpenses);
 
 // Initial Load
 getTransactions();

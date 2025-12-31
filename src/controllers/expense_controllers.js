@@ -1,5 +1,39 @@
 const Expense = require("../models/expense")
 
+//function to search expenses by name
+// GET/api/expenses/?name=rent
+exports.getExpensesByName = async(req,res)=>{
+    try{
+    const {q} = req.query;
+    if(!q) return res.status(400).json({success:false , error:"Please provide a name to search!"})
+    
+    // const expensesByName = await Expense.find({name : name}).exec();
+    const expensesByName = await Expense.find({
+        $or: [
+                { title: { $regex: q, $options: 'i' } },
+                { category: { $regex: q, $options: 'i' } }
+            ]
+
+    });
+    
+    if(expensesByName.length === 0) return res.status(404).json({
+        success:false,
+        error : 'No matching expenses found'
+    });
+
+    return res.status(200).json({
+        success:true,
+        data:expensesByName,
+        count:expensesByName.length
+    });
+    }catch(error){
+        return res.status(500).json({
+            success:false,
+            error: "Server Error"
+        });
+    }
+
+};
 //function to get all expenses
 //ROUTE: GET/api/expenses
 exports.getExpenses = async(req,res)=>{
@@ -23,14 +57,13 @@ exports.getExpenses = async(req,res)=>{
 //route POST/api/expenses
 exports.addExpense = async(req,res)=>{
     try{
-        const {text,amount} = req.body;
         const new_expense = Expense.create(req.body)
         return res.status(200).json({
             success:true,
             data:new_expense
         });
     }
-    catch(err){
+    catch(error){
         if(error.name === "Validation Error"){
             return res.status(400).json({
                 success:false,
