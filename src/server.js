@@ -9,4 +9,4 @@ const PORT = process.env.PORT
 
 
 connectDB(); //prevents server from accepting req if db is down
-app.listen(PORT , () => console.log(`Server${process.env.NODE_ENV} is live and running on ${PORT}`));
+app.listen(PORT , () => console.log(`Server-${process.env.NODE_ENV} mode is live and running on ${PORT}`));
